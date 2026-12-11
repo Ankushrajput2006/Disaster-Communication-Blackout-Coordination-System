@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <meta name="description" content="Coordinate trusted disaster updates and essential assistance, online or offline.">
+  <title>Relay — Community response coordination</title>
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-brand">
+      <div class="brand-mark brand-mark-large" aria-hidden="true">R</div>
+      <span class="brand-name">relay<span class="brand-period">.</span></span>
+    </div>
+    <div class="auth-copy">
+      <p class="eyebrow">COMMUNITY RESPONSE NETWORK</p>
+      <h1>When it matters,<br><em>we connect.</em></h1>
+      <p class="auth-intro">A shared picture of what’s happening — and who needs help. Keep coordinating, even when the network goes quiet.</p>
+      <div class="auth-points">
+        <span><b>01</b> Report incidents, online or off</span>
+        <span><b>02</b> Route essential aid where it’s needed</span>
+        <span><b>03</b> Stay connected when signal returns</span>
+      </div>
+      <p class="auth-footnote">For community coordination. In an immediate emergency, contact your local emergency services when available.</p>
+    </div>
+    <section class="auth-card" aria-labelledby="auth-heading">
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" id="login-tab" type="button" role="tab" aria-selected="true">Sign in</button>
+        <button class="auth-tab" id="register-tab" type="button" role="tab" aria-selected="false">Create account</button>
+      </div>
+      <div id="auth-error" class="inline-error" role="alert" hidden></div>
+      <form id="login-form" class="auth-form">
+        <h2 id="auth-heading">Welcome back</h2>
+        <p class="muted">Sign in to your response network.</p>
+        <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.org"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Your password"></label>
+        <button class="button button-primary button-wide" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <form id="register-form" class="auth-form" hidden>
+        <h2>Create your account</h2>
+        <p class="muted">Join your local response network.</p>
+        <label>Your name<input name="name" autocomplete="name" required maxlength="80" placeholder="Full name"></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.org"></label>
+        <label>Password<input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="At least 10 characters"></label>
+        <p class="form-hint">Use at least 10 characters, including a letter and a number.</p>
+        <button class="button button-primary button-wide" type="submit">Create account <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="auth-privacy">Your reports help responders coordinate. Share only information relevant to the situation.</p>
+    </section>
+  </div>
+
+  <div class="app-shell" id="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="sidebar-brand" href="#" data-view-link="overview" aria-label="Relay overview">
+        <span class="brand-mark" aria-hidden="true">R</span><span class="brand-name">relay<span class="brand-period">.</span></span>
+      </a>
+      <div class="network-status"><span class="status-pulse"></span><span id="network-label">Network connected</span></div>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view-link="overview"><span class="nav-icon">⌂</span>Overview</button>
+        <button class="nav-item" data-view-link="reports"><span class="nav-icon">◎</span>Incident reports<span class="nav-count" id="report-nav-count">0</span></button>
+        <button class="nav-item" data-view-link="requests"><span class="nav-icon">＋</span>Assistance requests</button>
+        <button class="nav-item admin-only" data-view-link="people" hidden><span class="nav-icon">♧</span>People</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="offline-card">
+          <div class="offline-icon">↯</div>
+          <strong>Ready for anything</strong>
+          <p>Reports you create offline sync automatically when you reconnect.</p>
+        </div>
+        <button class="profile-button" id="profile-button" type="button">
+          <span class="avatar" id="profile-avatar">R</span><span class="profile-copy"><strong id="profile-name">Responder</strong><small id="profile-role">Community member</small></span><span class="profile-more">···</span>
+        </button>
+        <button class="signout-button" id="signout-button" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation" type="button">☰</button>
+        <div class="breadcrumb"><span>Response network</span><b>/</b><strong id="page-breadcrumb">Overview</strong></div>
+        <div class="topbar-actions"><span class="top-date" id="today-label"></span><span class="top-divider"></span><span class="user-chip"><i></i> Network active</span></div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="view-panel active" id="view-overview">
+          <div class="page-heading heading-row">
+            <div><p class="eyebrow">LIVE SITUATION</p><h1>Response overview</h1><p class="page-subtitle">A clear view of what your community needs right now.</p></div>
+            <div class="heading-actions"><button class="button button-secondary" data-view-link="requests">＋ Request assistance</button><button class="button button-primary" data-action="new-report">＋ Report incident</button></div>
+          </div>
+          <div class="sync-banner" id="sync-banner" hidden><span class="sync-icon">↻</span><span><strong id="sync-message">Syncing pending reports…</strong><small id="sync-detail">Your offline reports are safe on this device.</small></span><button type="button" class="text-button" id="sync-now">Sync now</button></div>
+          <div class="stats-grid">
+            <article class="stat-card stat-card-primary"><div class="stat-top"><span>Open incidents</span><span class="stat-icon">◎</span></div><strong id="stat-open-reports">—</strong><small><span class="stat-dot amber"></span>Needs community attention</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Assistance requests</span><span class="stat-icon stat-icon-green">＋</span></div><strong id="stat-open-requests">—</strong><small><span class="stat-dot green"></span>Awaiting coordination</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Reports today</span><span class="stat-icon stat-icon-blue">↗</span></div><strong id="stat-today">—</strong><small>Across your response network</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Online responders</span><span class="stat-icon stat-icon-purple">♧</span></div><strong id="stat-responders">—</strong><small>Registered community members</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel activity-panel">
+              <div class="panel-heading"><div><h2>Incident activity</h2><p>Reports by category across the network</p></div><span class="live-label"><i></i> LIVE</span></div>
+              <div class="chart-wrap" id="category-chart" role="img" aria-label="Incident reports by category"></div>
+              <div class="chart-legend" id="chart-legend"></div>
+            </section>
+            <section class="panel priority-panel">
+              <div class="panel-heading"><div><h2>Priority incidents</h2><p>Critical situations first</p></div><button class="text-button" data-view-link="reports">View all →</button></div>
+              <div class="priority-list" id="priority-list"></div>
+            </section>
+          </div>
+          <section class="panel recent-panel">
+            <div class="panel-heading"><div><h2>Latest updates</h2><p>Recent reports from your community</p></div><button class="text-button" data-view-link="reports">All incidents →</button></div>
+            <div class="table-scroll"><table><thead><tr><th>INCIDENT</th><th>SEVERITY</th><th>LOCATION</th><th>REPORTED</th><th>STATUS</th></tr></thead><tbody id="recent-reports"></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view-panel" id="view-reports">
+          <div class="page-heading heading-row">
+            <div><p class="eyebrow">SITUATION AWARENESS</p><h1>Incident reports</h1><p class="page-subtitle">Community-submitted updates, including reports waiting to sync.</p></div>
+            <button class="button button-primary" data-action="new-report">＋ Report incident</button>
+          </div>
+          <div class="filter-bar">
+            <label class="search-field"><span>⌕</span><input id="report-search" type="search" placeholder="Search reports, locations…" aria-label="Search reports"></label>
+            <label class="filter-select"><span class="sr-only">Filter by category</span><select id="report-category-filter"><option value="">All categories</option><option value="fire">Fire</option><option value="flood">Flood</option><option value="earthquake">Earthquake</option><option value="storm">Storm</option><option value="medical">Medical</option><option value="infrastructure">Infrastructure</option><option value="other">Other</option></select></label>
+            <label class="filter-select"><span class="sr-only">Filter by severity</span><select id="report-severity-filter"><option value="">All severity</option><option value="critical">Critical</option><option value="high">High</option><option value="moderate">Moderate</option><option value="low">Low</option></select></label>
+            <label class="filter-select"><span class="sr-only">Filter by status</span><select id="report-status-filter"><option value="">All statuses</option><option value="new">New</option><option value="acknowledged">Acknowledged</option><option value="resolved">Resolved</option></select></label>
+          </div>
+          <div class="panel report-list-panel"><div class="list-summary"><span id="report-result-count">0 reports</span><span class="list-note">Newest updates first</span></div><div id="reports-list" class="reports-list"></div></div>
+        </section>
+
+        <section class="view-panel" id="view-requests">
+          <div class="page-heading heading-row">
+            <div><p class="eyebrow">ESSENTIALS &amp; SUPPORT</p><h1>Assistance requests</h1><p class="page-subtitle">Coordinate food, water, shelter and medical support.</p></div>
+            <button class="button button-primary" data-action="new-request">＋ Request assistance</button>
+          </div>
+          <div class="request-summary-grid" id="request-category-summary"></div>
+          <div class="filter-bar request-filter-bar">
+            <label class="search-field"><span>⌕</span><input id="request-search" type="search" placeholder="Search requests, locations…" aria-label="Search requests"></label>
+            <label class="filter-select"><span class="sr-only">Filter request category</span><select id="request-category-filter"><option value="">All assistance</option><option value="food">Food</option><option value="water">Water</option><option value="shelter">Shelter</option><option value="medical">Medical</option></select></label>
+            <label class="filter-select"><span class="sr-only">Filter request status</span><select id="request-status-filter"><option value="">All statuses</option><option value="submitted">Submitted</option><option value="accepted">Accepted</option><option value="fulfilled">Fulfilled</option><option value="cancelled">Cancelled</option></select></label>
+          </div>
+          <div id="requests-list" class="assistance-list"></div>
+        </section>
+
+        <section class="view-panel" id="view-people">
+          <div class="page-heading"><p class="eyebrow">NETWORK ADMINISTRATION</p><h1>People</h1><p class="page-subtitle">Manage access for your community response network.</p></div>
+          <section class="panel people-panel"><div class="panel-heading"><div><h2>Network members</h2><p>Promote trusted coordinators or deactivate access.</p></div><span class="member-count" id="people-count"></span></div><div class="table-scroll"><table><thead><tr><th>MEMBER</th><th>EMAIL</th><th>ROLE</th><th>JOINED</th><th>ACCESS</th></tr></thead><tbody id="people-list"></tbody></table></div></section>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-heading"><div><p class="eyebrow" id="modal-eyebrow">COMMUNITY UPDATE</p><h2 id="modal-title">Report an incident</h2></div><button class="modal-close" id="modal-close" type="button" aria-label="Close dialog">×</button></div>
+      <p class="modal-description" id="modal-description">Share what’s happening so responders can coordinate. Your report is saved on this device if you’re offline.</p>
+      <div id="modal-error" class="inline-error" role="alert" hidden></div>
+      <form id="report-form" class="modal-form">
+        <div class="form-row"><label>Incident category<select name="category" required><option value="">Select category</option><option value="fire">Fire</option><option value="flood">Flood</option><option value="earthquake">Earthquake</option><option value="storm">Severe weather / storm</option><option value="medical">Medical emergency</option><option value="infrastructure">Infrastructure damage</option><option value="other">Other</option></select></label><label>Severity<select name="severity" required><option value="">Select severity</option><option value="low">Low — limited impact</option><option value="moderate">Moderate — local disruption</option><option value="high">High — urgent response needed</option><option value="critical">Critical — immediate danger</option></select></label></div>
+        <label>What’s happening?<textarea name="description" required minlength="10" maxlength="2000" rows="4" placeholder="Describe the situation, people affected, and what responders should know…"></textarea></label>
+        <div class="form-row location-row"><label>Location or landmark<input name="location_text" maxlength="160" placeholder="Street, neighborhood, or landmark"></label><button class="button button-secondary location-button" id="locate-button" type="button">◎ Use my location</button></div>
+        <input type="hidden" name="latitude"><input type="hidden" name="longitude">
+        <p class="location-status" id="location-status">Location is optional. You can enter a landmark instead.</p>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-modal>Cancel</button><button class="button button-primary" type="submit" id="report-submit">Submit report <span aria-hidden="true">→</span></button></div>
+      </form>
+      <form id="request-form" class="modal-form" hidden>
+        <div class="form-row"><label>What is needed?<select name="category" required><option value="">Select assistance</option><option value="food">Food</option><option value="water">Drinking water</option><option value="shelter">Temporary shelter</option><option value="medical">Medical supplies / care</option></select></label><label>Quantity or number of people<input name="quantity" required maxlength="100" placeholder="e.g. 10 people, 20 kits"></label></div>
+        <label>Details<textarea name="description" required minlength="5" maxlength="1200" rows="4" placeholder="What is needed and any important delivery or access details…"></textarea></label>
+        <div class="form-row location-row"><label>Location or landmark<input name="location_text" maxlength="160" placeholder="Street, neighborhood, or landmark"></label><button class="button button-secondary location-button" id="request-locate-button" type="button">◎ Use my location</button></div>
+        <input type="hidden" name="latitude"><input type="hidden" name="longitude">
+        <p class="location-status" id="request-location-status">Location is optional. You can enter a landmark instead.</p>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-modal>Cancel</button><button class="button button-primary" type="submit" id="request-submit">Send request <span aria-hidden="true">→</span></button></div>
+      </form>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="sr-announcer" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

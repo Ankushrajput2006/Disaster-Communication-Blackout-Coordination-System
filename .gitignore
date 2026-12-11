@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+disaster_coordination.db
+*.db
+*.sqlite
+*.sqlite3
